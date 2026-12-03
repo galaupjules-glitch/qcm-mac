@@ -440,6 +440,21 @@ extension Appli: NSMenuDelegate {
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory) // pas d'icône dans le Dock
+
+// Sans menu « Édition », macOS ignore ⌘V / ⌘C / ⌘X / ⌘A dans les champs de texte
+// (ex. la fenêtre de clé API). On en crée un, invisible puisque l'app n'a pas de Dock.
+let menuPrincipal = NSMenu()
+let itemEdition = NSMenuItem()
+menuPrincipal.addItem(itemEdition)
+let menuEdition = NSMenu(title: "Édition")
+menuEdition.addItem(withTitle: "Annuler", action: Selector(("undo:")), keyEquivalent: "z")
+menuEdition.addItem(.separator())
+menuEdition.addItem(withTitle: "Couper", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+menuEdition.addItem(withTitle: "Copier", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+menuEdition.addItem(withTitle: "Coller", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+menuEdition.addItem(withTitle: "Tout sélectionner", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+itemEdition.submenu = menuEdition
+app.mainMenu = menuPrincipal
 let delegue = Appli()
 app.delegate = delegue
 app.run()
