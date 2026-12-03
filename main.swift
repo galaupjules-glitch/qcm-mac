@@ -324,10 +324,10 @@ final class Appli: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         let alerte = NSAlert()
         alerte.messageText = "Clé API Gemini (gratuite)"
-        alerte.informativeText = "Crée-la sur aistudio.google.com/apikey puis colle-la ici (elle commence par AIza…)."
+        alerte.informativeText = "Crée-la sur aistudio.google.com/apikey puis colle-la ici (elle commence par AIza… ou AQ.…)."
         let champ = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
         champ.stringValue = cleAPI() ?? ""
-        champ.placeholderString = "AIza…"
+        champ.placeholderString = "AIza… ou AQ.…"
         alerte.accessoryView = champ
         alerte.addButton(withTitle: "Enregistrer")
         alerte.addButton(withTitle: "Annuler")
