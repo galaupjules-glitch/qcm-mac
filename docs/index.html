@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QCM</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QCM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0a7d4f">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#10131a;--mut:#5a6270;--line:#d9dde3;--panel:#f3f5f7;--go:#0a7d4f;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1216;--ink:#eef1f4;--mut:#9aa3ad;--line:#2a3038;--panel:#171b21;--bad:#ff6b6b}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.btn:disabled{opacity:.45}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 22px;font-size:15px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:150px;border:0;border-radius:22px;background:var(--go);color:#fff;font:800 30px -apple-system,system-ui,sans-serif;letter-spacing:-.01em;cursor:pointer}
+.big small{font:600 15px -apple-system,system-ui,sans-serif;opacity:.9}
+.big:active{transform:scale(.98)}
+.big[aria-busy=true]{background:#d97706}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer}
+.sheet{margin-top:20px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+#status.err{color:var(--bad)}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:14px;border-bottom:1px solid var(--line);align-items:center}
+.q:last-child{border-bottom:0}
+.qn{font-weight:800;font-size:14px;color:var(--mut)}
+.bub{display:flex;flex-wrap:wrap;gap:6px}
+.bub span{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mut)}
+.bub span.ok{background:var(--go);border-color:var(--go);color:#fff}
+.txt{grid-column:1/-1;font-size:19px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.empty{padding:28px 14px;text-align:center;color:var(--mut);font-size:15px}
+.preview{display:block;width:100%;max-height:180px;object-fit:contain;background:var(--panel);border-bottom:1px solid var(--line)}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}
+.card ol{padding-left:20px;margin:8px 0 14px}
+.card li+li{margin-top:4px}
+input[type=text]{width:100%;min-height:48px;font:16px ui-monospace,Menlo,monospace;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cta{width:100%;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:700 17px -apple-system,system-ui,sans-serif}
+.small{font-size:13px;color:var(--mut);margin-top:14px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font:15px -apple-system,system-ui,sans-serif;padding:8px 0;cursor:pointer}
+.tips{margin-top:18px;font-size:14px;color:var(--mut)}
+.tips b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <h1>QCM</h1>
+  <p class="sub">Fais une capture d'écran du QCM, puis appuie sur le bouton vert.</p>
+
+  <section id="setup" class="card" hidden>
+    <b>Colle ta clé Gemini (gratuite)</b>
+    <ol>
+      <li>Ouvre <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a></li>
+      <li>Crée ou copie ta clé (elle commence par <code>AQ.</code> ou <code>AIza</code>)</li>
+      <li>Reviens ici et colle-la</li>
+    </ol>
+    <input type="text" id="key" placeholder="AQ.… ou AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="cta" id="saveKey" type="button">Enregistrer</button>
+    <p class="small">La clé reste sur ce téléphone. Elle n'est envoyée qu'à Google.</p>
+  </section>
+
+  <section id="app" hidden>
+    <button class="big" id="pick" type="button">QCM<small id="pickHint">Choisir la capture</small></button>
+    <div class="row">
+      <button class="btn" id="paste" type="button">Coller l'image</button>
+      <button class="btn" id="again" type="button" disabled>Réanalyser</button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+
+    <div class="sheet" aria-live="polite">
+      <header><span>Réponses</span><span id="status">En attente</span></header>
+      <img class="preview" id="preview" alt="Capture analysée" hidden>
+      <div id="out"><div class="empty">Les bonnes réponses apparaîtront ici.</div></div>
+    </div>
+
+    <div class="tips">
+      <p><b>Le plus rapide :</b> capture d'écran (bouton latéral + volume haut), puis ouvre QCM et touche le bouton vert : ta capture est la première de la liste.</p>
+      <p><b>Ou :</b> touche la miniature de la capture → Partager → Copier, puis « Coller l'image » ici.</p>
+    </div>
+    <button class="link" id="changeKey" type="button">Changer la clé</button> ·
+    <button class="link" id="forget" type="button">Supprimer la clé de ce téléphone</button>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const MODELES = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"];
+const CONSIGNE = `L'image est une capture d'écran contenant une ou plusieurs questions à choix multiples (QCM).
+Pour chaque question visible, lis l'énoncé et toutes les propositions, puis détermine la ou les bonnes réponses (il peut y en avoir plusieurs).
+Réponds uniquement avec un tableau JSON, une entrée par question, dans l'ordre de l'écran :
+[{"q":"1","options":["A","B","C","D"],"answers":["B"],"text":"texte court de la bonne réponse"}]
+"options" = les repères des propositions tels qu'affichés (lettres ou numéros ; sinon A, B, C...).
+"answers" = les repères des bonnes réponses. "text" = le texte court de la ou des bonnes réponses.
+Si aucun QCM n'est visible, réponds [].`;
+let derniere = null, busy = false;
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const cle = () => (store.get("qcm_cle") || "").trim();
+
+function ecran() {
+  const ok = !!cle();
+  $("setup").hidden = ok; $("app").hidden = !ok;
+  if (!ok) { $("key").value = ""; }
+}
+function statut(t, err) { $("status").textContent = t; $("status").classList.toggle("err", !!err); }
+
+$("saveKey").onclick = () => {
+  const v = $("key").value.trim();
+  if (v.length < 20) { $("key").focus(); return; }
+  store.set("qcm_cle", v); ecran();
+};
+$("changeKey").onclick = () => { $("setup").hidden = false; $("app").hidden = true; $("key").value = cle(); };
+$("forget").onclick = () => { store.del("qcm_cle"); ecran(); };
+
+/* Réduit l'image à 1600 px et la convertit en JPEG base64. */
+async function preparer(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+
+class Passager extends Error {}
+
+async function appeler(modele, b64) {
+  const corps = {
+    contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: b64 } }, { text: CONSIGNE }] }],
+    generationConfig: { responseMimeType: "application/json" },
+  };
+  let r;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": cle() }, body: JSON.stringify(corps),
+    });
+  } catch { throw new Error("Pas de connexion internet."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || j?.error) {
+    const m = j?.error?.message || "", s = j?.error?.status || "";
+    if (/api key/i.test(m) || s === "PERMISSION_DENIED" || s === "UNAUTHENTICATED") throw new Error("Clé invalide : touche « Changer la clé ».");
+    if (r.status >= 500 || s === "UNAVAILABLE" || /high demand|overloaded/i.test(m)) throw new Passager("Gemini est surchargé. Réessaie dans un instant.");
+    if (s === "NOT_FOUND") throw new Passager("Modèle introuvable.");
+    if (s === "RESOURCE_EXHAUSTED") throw new Passager("Limite gratuite atteinte. Réessaie dans une minute.");
+    throw new Error("Erreur Gemini : " + (m || r.status));
+  }
+  const parts = j?.candidates?.[0]?.content?.parts || [];
+  const texte = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+  const debut = texte.indexOf("["), fin = texte.lastIndexOf("]");
+  try { return JSON.parse(debut >= 0 ? texte.slice(debut, fin + 1) : texte); }
+  catch { throw new Passager("Réponse illisible."); }
+}
+
+async function analyser(blob) {
+  if (busy || !blob) return;
+  busy = true; derniere = blob; $("again").disabled = false;
+  $("pick").setAttribute("aria-busy", "true"); $("pickHint").textContent = "Analyse…";
+  statut("Analyse en cours…");
+  try { $("preview").src = URL.createObjectURL(blob); $("preview").hidden = false; } catch {}
+  try {
+    const b64 = await preparer(blob);
+    let erreur = null, liste = null;
+    for (const m of MODELES) {
+      for (let essai = 0; essai < 2 && !liste; essai++) {
+        try { liste = await appeler(m, b64); }
+        catch (e) { erreur = e; if (!(e instanceof Passager)) throw e; if (essai === 0) await new Promise(r => setTimeout(r, 1500)); }
+      }
+      if (liste) break;
+    }
+    if (!liste) throw erreur;
+    afficher(Array.isArray(liste) ? liste : []);
+    statut("Analysé à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
+  } catch (e) {
+    statut(e?.message || "Erreur, réessaie.", true);
+  } finally {
+    busy = false; $("pick").removeAttribute("aria-busy"); $("pickHint").textContent = "Choisir la capture";
+  }
+}
+
+function afficher(liste) {
+  const out = $("out"); out.replaceChildren();
+  if (!liste.length) { out.innerHTML = '<div class="empty">Aucun QCM détecté sur cette capture.</div>'; return; }
+  liste.forEach((it, i) => {
+    const row = document.createElement("div"); row.className = "q";
+    const qn = document.createElement("div"); qn.className = "qn"; qn.textContent = "Q" + String(it?.q ?? i + 1).replace(/^Q/i, "");
+    const ans = (Array.isArray(it?.answers) ? it.answers : []).map(a => String(a).trim().toUpperCase());
+    let opts = (Array.isArray(it?.options) ? it.options : []).map(o => String(o).trim().toUpperCase()).filter(Boolean).slice(0, 8);
+    if (!opts.length) opts = ans;
+    const bub = document.createElement("div"); bub.className = "bub";
+    for (const o of opts) { const s = document.createElement("span"); s.textContent = o; if (ans.includes(o)) s.className = "ok"; bub.append(s); }
+    const txt = document.createElement("div"); txt.className = "txt"; txt.textContent = String(it?.text ?? ans.join(", "));
+    row.append(qn, bub, txt); out.append(row);
+  });
+}
+
+$("pick").onclick = () => $("file").click();
+$("file").onchange = e => { const f = e.target.files?.[0]; if (f) analyser(f); e.target.value = ""; };
+$("again").onclick = () => analyser(derniere);
+$("paste").onclick = async () => {
+  try {
+    const items = await navigator.clipboard.read();
+    for (const it of items) {
+      const type = it.types.find(t => t.startsWith("image/"));
+      if (type) return analyser(await it.getType(type));
+    }
+    statut("Pas d'image copiée.", true);
+  } catch { statut("Collage refusé : utilise le bouton vert.", true); }
+};
+document.addEventListener("paste", e => {
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+  if (it) { e.preventDefault(); analyser(it.getAsFile()); }
+});
+
+ecran();
+}
+</script>
+</body>
+</html>
