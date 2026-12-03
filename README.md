@@ -1,5 +1,7 @@
 # QCM pour Mac : bouton flottant
 
+> **Sur iPhone ?** Suis le guide [`iphone/README.md`](iphone/README.md) : un bouton flottant (AssistiveTouch) qui lance un Raccourci.
+
 Un rond bleu **QCM** reste au-dessus de toutes tes fenêtres, sur tous les bureaux et même en plein écran.
 
 - **Clic** : capture de l'écran, analyse par Gemini (gratuit), puis une bulle à côté du bouton affiche la ou les réponses.

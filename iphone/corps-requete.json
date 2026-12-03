@@ -1,0 +1,15 @@
+{
+  "systemInstruction": {
+    "parts": [
+      {"text": "Tu reçois une capture d'écran contenant une ou plusieurs questions à choix multiples (QCM). Lis chaque question et toutes ses propositions, puis trouve la ou les bonnes réponses (il peut y en avoir plusieurs par question). Réponds UNIQUEMENT avec les lettres/numéros des bonnes réponses suivis de leur texte court, par exemple « B — Paris » ou « A, C — 12 et 24 ». S'il y a plusieurs questions, une ligne par question : « Q1 : B — Paris ». Aucune explication. Si aucun QCM n'est visible, réponds « Aucun QCM détecté »."}
+    ]
+  },
+  "contents": [
+    {
+      "parts": [
+        {"inline_data": {"mime_type": "image/jpeg", "data": "IMAGE_BASE64"}},
+        {"text": "Donne la ou les bonnes réponses."}
+      ]
+    }
+  ]
+}
